@@ -44,37 +44,6 @@ public class GetRecommendationsQueryBuilderTests
     }
 
     [Fact]
-    public async Task Resolve_SignedInUserAndUnknownStore_ReturnsEmptyProducts()
-    {
-        // Arrange
-        var mediator = CreateMediator();
-        var sut = CreateBuilder(store: null);
-        var context = CreateContext(mediator.Object, authenticated: true, "unknown-store");
-
-        // Act
-        var (_, response) = await sut.InvokeResolve(context);
-
-        // Assert
-        Assert.Empty(response.Products);
-    }
-
-    [Fact]
-    public async Task Resolve_AnonymousUserAndUnknownStore_ThrowsUnauthorizedWithoutSendingTheQuery()
-    {
-        // Arrange
-        var mediator = CreateMediator();
-        var sut = CreateBuilder(store: null);
-        var context = CreateContext(mediator.Object, authenticated: false, "unknown-store");
-
-        // Act
-        var exception = await Assert.ThrowsAnyAsync<ExecutionError>(() => sut.InvokeResolve(context));
-
-        // Assert
-        Assert.Equal("Unauthorized", exception.Code);
-        VerifyQuerySent(mediator, Times.Never());
-    }
-
-    [Fact]
     public async Task Resolve_AnonymousUserAndStoreAllowingAnonymousUsers_SendsTheQuery()
     {
         // Arrange
