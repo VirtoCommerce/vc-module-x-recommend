@@ -33,7 +33,7 @@ public class GetRecommendationsQueryBuilderTests
         // Arrange
         var mediator = CreateMediator();
         var sut = CreateBuilder(CreateStore(allowAnonymousUsers: false));
-        var context = CreateContext(mediator.Object, authenticated: false, StoreId);
+        var context = CreateContext(mediator.Object, authenticated: false);
 
         // Act
         var exception = await Assert.ThrowsAnyAsync<ExecutionError>(() => sut.InvokeResolve(context));
@@ -49,7 +49,7 @@ public class GetRecommendationsQueryBuilderTests
         // Arrange
         var mediator = CreateMediator();
         var sut = CreateBuilder(CreateStore(allowAnonymousUsers: true));
-        var context = CreateContext(mediator.Object, authenticated: false, StoreId);
+        var context = CreateContext(mediator.Object, authenticated: false);
 
         // Act
         await sut.InvokeResolve(context);
@@ -64,7 +64,7 @@ public class GetRecommendationsQueryBuilderTests
         // Arrange
         var mediator = CreateMediator();
         var sut = CreateBuilder(CreateStore(allowAnonymousUsers: false));
-        var context = CreateContext(mediator.Object, authenticated: true, StoreId);
+        var context = CreateContext(mediator.Object, authenticated: true);
 
         // Act
         await sut.InvokeResolve(context);
@@ -108,7 +108,7 @@ public class GetRecommendationsQueryBuilderTests
         var storeService = new Mock<IStoreService>();
         storeService
             .Setup(x => x.GetAsync(It.IsAny<IList<string>>(), It.IsAny<string>(), It.IsAny<bool>()))
-            .ReturnsAsync(store is null ? [] : [store]);
+            .ReturnsAsync([store]);
 
         var currencyService = new Mock<ICurrencyService>();
         currencyService
@@ -124,7 +124,7 @@ public class GetRecommendationsQueryBuilderTests
         return new TestBuilder(authorizationService, storeService.Object, currencyService.Object);
     }
 
-    private static ResolveFieldContext<object> CreateContext(IMediator mediator, bool authenticated, string storeId)
+    private static ResolveFieldContext<object> CreateContext(IMediator mediator, bool authenticated)
     {
         var services = new ServiceCollection();
         services.AddSingleton(mediator);
@@ -136,7 +136,7 @@ public class GetRecommendationsQueryBuilderTests
             RequestServices = services.BuildServiceProvider(),
             Arguments = new Dictionary<string, ArgumentValue>
             {
-                ["StoreId"] = new ArgumentValue(storeId, ArgumentSource.Literal),
+                ["StoreId"] = new ArgumentValue(StoreId, ArgumentSource.Literal),
             },
             UserContext = new GraphQLUserContext(new ClaimsPrincipal(identity)),
         };
