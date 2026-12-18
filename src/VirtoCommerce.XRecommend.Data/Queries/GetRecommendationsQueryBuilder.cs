@@ -1,8 +1,11 @@
 using System;
+using System.Threading.Tasks;
+using GraphQL;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using VirtoCommerce.CoreModule.Core.Currency;
 using VirtoCommerce.StoreModule.Core.Services;
+using VirtoCommerce.XCatalog.Core.Authorization;
 using VirtoCommerce.XRecommend.Core.Models;
 using VirtoCommerce.XRecommend.Core.Queries;
 using VirtoCommerce.XRecommend.Core.Schemas;
@@ -23,4 +26,11 @@ public class GetRecommendationsQueryBuilder : CatalogQueryBuilder<GetRecommendat
     }
 
     protected override string Name => "recommendations";
+
+    protected override async Task BeforeMediatorSend(IResolveFieldContext<object> context, GetRecommendationsQuery request)
+    {
+        await base.BeforeMediatorSend(context, request);
+
+        await Authorize(context, request.Store, new CanAccessStoreAuthorizationRequirement());
+    }
 }
